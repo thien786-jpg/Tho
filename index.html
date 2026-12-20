@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hơi thở bền bỉ – Tập thở tăng resilience</title>
+<meta name="claude:search" content="Ứng dụng tập thở mỗi ngày bằng tiếng Việt. Người dùng chọn bài thở, thở theo vòng tròn chuyển động và nhận điểm resilience, chuỗi ngày liên tiếp và cấp độ. Có âm thanh nền nhẹ, rung theo nhịp thở và ghi cảm xúc trước và sau khi thở. Giao diện dịu nhẹ, giống app thiền hoặc habit tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef5f3;--card:#fff;--tx:#1f3a37;--mut:#6b8581;--ac:#3fa796;--ac2:#bfe6dd;--bd:#d9e8e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10201e;--card:#182b28;--tx:#e3f2ef;--mut:#8fb0aa;--ac:#4fc0ad;--ac2:#25524b;--bd:#27413d}}
+:root[data-theme="dark"]{--bg:#10201e;--card:#182b28;--tx:#e3f2ef;--mut:#8fb0aa;--ac:#4fc0ad;--ac2:#25524b;--bd:#27413d}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:460px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:4px 0 2px}p.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--ac)}.stats span{font-size:12px;color:var(--mut)}
+.bar{height:10px;background:var(--ac2);border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .6s}
+.small{font-size:12px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:8px 12px;border-radius:99px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.stage{height:250px;display:flex;align-items:center;justify-content:center;position:relative}
+#orb{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--ac2),var(--ac));transform:scale(.6);opacity:.9;transition:transform 4s ease-in-out;box-shadow:0 0 40px var(--ac2)}
+#lab{position:absolute;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
+#lab big{display:block;font-size:22px}#lab span{font-size:30px}
+.btn{width:100%;border:0;background:var(--ac);color:#fff;font-size:17px;font-weight:600;padding:14px;border-radius:14px;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.week{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.week div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.week i{display:block;background:var(--ac);border-radius:6px 6px 2px 2px;min-height:4px;margin-bottom:4px}
+#msg{margin-top:10px;padding:12px;border-radius:12px;background:var(--ac2);display:none;font-size:15px}
+.moods{display:flex;gap:6px;margin:6px 0 12px}.mo{flex:1;font-size:24px;padding:6px 0;border-radius:12px;border:1px solid var(--bd);background:var(--bg);cursor:pointer}.mo.on{background:var(--ac2);border-color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>🌿 Hơi thở bền bỉ</h1>
+<p class="sub">Mỗi ngày vài phút thở, resilience tăng dần.</p>
+
+<div class="card">
+  <div class="stats">
+    <div><b id="pts">0</b><span>Điểm resilience</span></div>
+    <div><b id="streak">0</b><span>Ngày liên tiếp</span></div>
+    <div><b id="today">0</b><span>Phút hôm nay</span></div>
+  </div>
+  <div class="bar"><i id="lvbar"></i></div>
+  <div class="small" id="lvtxt"></div>
+</div>
+
+<div class="card">
+  <div class="small">Bài thở</div>
+  <div class="chips" id="modes"></div>
+  <div class="small" id="modeDesc"></div>
+  <div class="small" style="margin-top:10px">Thời lượng</div>
+  <div class="chips" id="durs"></div>
+  <div class="chips" id="tg"></div>
+<div class="stage"><div id="orb"></div><div id="lab"><big id="ph">Sẵn sàng</big><span id="cd"></span></div></div>
+  <div class="small">Bạn đang cảm thấy thế nào? (không bắt buộc)</div><div class="moods" id="mb"></div>
+<button class="btn" id="go">Bắt đầu</button>
+  <div id="msg"></div>
+</div>
+
+<div class="card">
+  <b>7 ngày gần nhất</b>
+  <div class="week" id="week"></div>
+  <div class="small" id="moodhist" style="margin-top:8px"></div>
+<div class="small" style="margin-top:8px">Mục tiêu mỗi ngày: 3 phút. Mỗi phút hoàn thành +10 điểm, lần đầu trong ngày +20 điểm thưởng, chuỗi ngày càng dài thưởng càng nhiều.</div>
+</div>
+
+<p class="small">Chỉ mang tính hỗ trợ thư giãn, không thay thế chuyên gia tâm lý. Nếu bạn thấy choáng hoặc khó chịu, hãy thở bình thường trở lại. Nếu đang rất khó khăn, hãy nói chuyện với người thân hoặc chuyên gia.</p>
+<p class="small"><a href="#" id="reset" style="color:var(--mut)">Xóa dữ liệu</a></p>
+</main>
+<script>
+var MODES=[
+ {n:"Thở thư giãn 4-6",d:"Hít 4 giây, thở ra 6 giây. Dễ làm, giúp bình tĩnh nhanh.",p:[["Hít vào",4,1],["Thở ra",6,.6]]},
+ {n:"Thở hộp 4-4-4-4",d:"Hít, giữ, thở ra, giữ đều 4 giây. Giúp tập trung khi căng thẳng.",p:[["Hít vào",4,1],["Giữ",4,1],["Thở ra",4,.6],["Giữ",4,.6]]},
+ {n:"Thở 4-7-8",d:"Hít 4, giữ 7, thở ra 8. Hợp để thư giãn trước khi ngủ.",p:[["Hít vào",4,1],["Giữ",7,1],["Thở ra",8,.6]]}
+];
+var DURS=[1,3,5],LEVELS=[[0,"Hạt giống 🌱"],[100,"Mầm non 🌿"],[300,"Cây non 🌳"],[700,"Cây vững 🌲"],[1500,"Cổ thụ 🏔️"]];
+var mi=0,di=1,run=null,data={total:0,days:{}};
+try{var s=localStorage.getItem("tho-res-v1");if(s)data=JSON.parse(s)}catch(e){}
+data.pf=data.pf||{s:1,v:1};data.moods=data.moods||[];
+function save(){try{localStorage.setItem("tho-res-v1",JSON.stringify(data))}catch(e){}}
+function key(dt){return dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate()}
+function dayKey(off){var d=new Date();d.setDate(d.getDate()-off);return key(d)}
+function streak(){var n=0,o=data.days[dayKey(0)]?0:1;while(data.days[dayKey(o+n)])n++;return n}
+function $(i){return document.getElementById(i)}
+function render(){
+ $("pts").textContent=data.total;$("streak").textContent=streak();$("today").textContent=data.days[dayKey(0)]||0;
+ var li=0;for(var i=0;i<LEVELS.length;i++)if(data.total>=LEVELS[i][0])li=i;
+ var lo=LEVELS[li][0],hi=LEVELS[li+1]?LEVELS[li+1][0]:null;
+ $("lvbar").style.width=(hi?Math.min(100,(data.total-lo)/(hi-lo)*100):100)+"%";
+ $("lvtxt").textContent="Cấp: "+LEVELS[li][1]+(hi?" · còn "+(hi-data.total)+" điểm lên cấp tiếp":" · cấp cao nhất");
+ var names=["CN","T2","T3","T4","T5","T6","T7"],h="",mx=3;
+ for(var k=6;k>=0;k--){var v=data.days[dayKey(k)]||0;if(v>mx)mx=v}
+ for(k=6;k>=0;k--){var d=new Date();d.setDate(d.getDate()-k);v=data.days[key(d)]||0;h+='<div><i style="height:'+(v/mx*60)+'px"></i>'+names[d.getDay()]+'</div>'}
+ $("week").innerHTML=h;
+ $("modes").innerHTML=MODES.map(function(m,i){return '<button class="chip'+(i==mi?" on":"")+'" data-m="'+i+'">'+m.n+'</button>'}).join("");
+ $("durs").innerHTML=DURS.map(function(m,i){return '<button class="chip'+(i==di?" on":"")+'" data-d="'+i+'">'+m+' phút</button>'}).join("");
+ $("modeDesc").textContent=MODES[mi].d;renderMood();renderTog();renderMoodHist();
+}
+document.addEventListener("click",function(e){var t=e.target;if(t.dataset.t){togg(t.dataset.t);return}if(t.dataset.ma){setAfter(+t.dataset.ma);return}if(t.dataset.mb&&!run){moodB=moodB==+t.dataset.mb?0:+t.dataset.mb;renderMood();return}if(run)return;
+ if(t.dataset.m){mi=+t.dataset.m;render()}if(t.dataset.d){di=+t.dataset.d;render()}});
+var moodB=0,lastS=null,AC=null,dr=null,MOODS=[["😣",1],["😕",2],["😐",3],["🙂",4],["😊",5]];
+function audioInit(){if(!data.pf.s)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function drone(on){if(!AC)return;try{if(on&&data.pf.s){if(dr)return;var g=AC.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,AC.currentTime+2);g.connect(AC.destination);var os=[174,261.6,349].map(function(f){var o=AC.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o});dr={g:g,os:os}}else if(dr){var d=dr;dr=null;d.g.gain.cancelScheduledValues(AC.currentTime);d.g.gain.setValueAtTime(d.g.gain.value,AC.currentTime);d.g.gain.linearRampToValueAtTime(0,AC.currentTime+1);setTimeout(function(){d.os.forEach(function(o){o.stop()})},1200)}}catch(e){}}
+function cue(p){try{if(data.pf.v&&navigator.vibrate)navigator.vibrate(p[0]==="Giữ"?20:p[0]==="Hít vào"?[60]:[30,60,30]);if(AC&&data.pf.s&&p[0]!=="Giữ"){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime,s=p[1],up=p[0]==="Hít vào";o.type="sine";o.frequency.setValueAtTime(up?392:523,t);o.frequency.linearRampToValueAtTime(up?523:392,t+s);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+Math.min(1.2,s/3));g.gain.linearRampToValueAtTime(0,t+s);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+s+.1)}}catch(e){}}
+function renderMood(){$("mb").innerHTML=MOODS.map(function(m){return '<button class="mo'+(m[1]==moodB?" on":"")+'" data-mb="'+m[1]+'">'+m[0]+'</button>'}).join("")}
+function renderTog(){$("tg").innerHTML='<button class="chip'+(data.pf.s?" on":"")+'" data-t="s">🔊 Âm thanh: '+(data.pf.s?"Bật":"Tắt")+'</button><button class="chip'+(data.pf.v?" on":"")+'" data-t="v">📳 Rung: '+(data.pf.v?"Bật":"Tắt")+'</button>'}
+function togg(k){data.pf[k]=data.pf[k]?0:1;save();renderTog()}
+function renderMoodHist(){var s=data.moods.filter(function(x){return x.b&&x.a}).slice(-10);if(!s.length){$("moodhist").textContent="Chọn cảm xúc trước và sau khi thở để xem thay đổi của bạn.";return}var d=s.reduce(function(a,x){return a+x.a-x.b},0)/s.length;$("moodhist").textContent="Cảm xúc trung bình sau khi thở ("+s.length+" lần gần nhất): "+(d>0?"+":"")+d.toFixed(1)+" điểm trên thang 5."}
+function setAfter(v){if(!lastS)return;lastS.a=v;lastS.t=Date.now();data.moods=data.moods.slice(-29);data.moods.push(lastS);save();var df=v-(lastS.b||v);$("ma").outerHTML='<div>'+(lastS.b?(df>0?"Tâm trạng đã tốt hơn trước khi thở 💚":df<0?"Hôm nay hơi nặng, nhưng bạn đã tự chăm sóc mình. Hãy nhẹ nhàng với bản thân.":"Tâm trạng giữ ổn định. Đều đặn mỗi ngày sẽ có tác dụng."):"Đã lưu cảm xúc của bạn.")+'</div>';lastS=null;renderMoodHist()}
+function setPhase(p){cue(p);var o=$("orb");o.style.transition="transform "+p[1]+"s ease-in-out";o.style.transform="scale("+p[2]+")";$("ph").textContent=p[0]}
+function stop(){clearInterval(run);run=null;drone(false);$("go").textContent="Bắt đầu";$("go").className="btn";$("ph").textContent="Sẵn sàng";$("cd").textContent="";$("orb").style.transition="transform 1s";$("orb").style.transform="scale(.6)"}
+function finish(){
+ var mins=DURS[di],first=!data.days[dayKey(0)],st=streak();
+ var gain=mins*10+(first?20+Math.min(st,7)*5:0);
+ data.total+=gain;data.days[dayKey(0)]=(data.days[dayKey(0)]||0)+mins;save();stop();render();
+ var m=$("msg");m.style.display="block";
+ m.textContent="🎉 Hoàn thành! +"+gain+" điểm resilience."+(first?" Đã gồm thưởng ngày mới"+(st?" và chuỗi "+(st+1)+" ngày":"")+".":"")+" Bạn cảm thấy thế nào bây giờ?";var bx=document.createElement("div");bx.className="moods";bx.id="ma";bx.innerHTML=MOODS.map(function(x){return '<button class="mo" data-ma="'+x[1]+'">'+x[0]+'</button>'}).join("");m.appendChild(bx);lastS={b:moodB};
+}
+$("go").onclick=function(){
+ if(run){stop();return}
+ $("msg").style.display="none";audioInit();drone(true);
+ var P=MODES[mi].p,total=DURS[di]*60,t0=Date.now(),idx=0,ps=t0;
+ setPhase(P[0]);$("go").textContent="Dừng";$("go").className="btn ghost";
+ run=setInterval(function(){
+  var now=Date.now(),el=(now-t0)/1000;
+  if(el>=total){finish();return}
+  if((now-ps)/1000>=P[idx][1]){idx=(idx+1)%P.length;ps=now;setPhase(P[idx])}
+  $("cd").textContent=Math.max(1,Math.ceil(P[idx][1]-(now-ps)/1000))+" · còn "+Math.ceil(total-el)+"s";
+ },200);
+};
+$("reset").onclick=function(e){e.preventDefault();if($("reset").dataset.c){data={total:0,days:{},pf:data.pf,moods:[]};save();render();$("reset").textContent="Xóa dữ liệu";delete $("reset").dataset.c}else{$("reset").dataset.c=1;$("reset").textContent="Bấm lần nữa để xác nhận xóa"}};
+render();
+</script>
+</body>
+</html>
